@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Titel auf Antoni personalisiert -->
+    <title>Antonis Mathblox Akademie: Brüche & Dezimalen</title>
+    <!-- Lade Tailwind CSS für das moderne, blockartige Design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Roblox-ähnliche Schriftart (ein klarer, blockiger Sans-Serif) */
+        @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap');
+        
+        :root {
+            /* Dunkles Theme Farben */
+            --roblox-blue: #00A2FF; /* Akzent Blau */
+            --roblox-yellow: #FFC000; /* Akzent Gelb */
+            --roblox-green: #00FF00; /* Erfolgs Grün */
+            --roblox-red: #FF4545; /* Fehler Rot */
+            --bg-color: #1A1A2E; /* Sehr Dunkler Hintergrund (Deep Navy) */
+            --card-color: #2C3A5A; /* Hauptkarten-Hintergrund */
+            --level-bg-color: #3B4B74; /* Level-Sektion Hintergrund */
+            --text-color: #F0F0F0; /* Heller Text */
+            --border-color: #E0E0E0; /* Hellerer Rahmen für dunklen Hintergrund */
+            --shadow-color: rgba(255, 255, 255, 0.2); /* Hellerer Schatten */
+        }
+        
+        body {
+            font-family: 'Chakra Petch', sans-serif; /* Korrigierter Font-Name */
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            /* BEHALTENE ÄNDERUNG: Erhöhe die minimale Höhe des Bodys um 15% */
+            min-height: 115vh; 
+            padding: 20px;
+        }
+
+        /* Styling für die blockartigen Buttons (wie in Roblox UI) */
+        .roblox-btn {
+            background-color: var(--roblox-blue);
+            color: white;
+            font-weight: 700;
+            border-radius: 8px; /* Leicht abgerundete Ecken */
+            padding: 10px 15px;
+            box-shadow: 0 4px 0 0 #0077CC; /* Blockartiger Schatten */
+            transition: transform 0.1s, box-shadow 0.1s;
+            text-transform: uppercase;
+        }
+
+        .roblox-btn:hover:not(:disabled) {
+            background-color: #00BFFF;
+            box-shadow: 0 2px 0 0 #0077CC;
+            transform: translateY(2px);
+        }
+
+        .roblox-btn:active:not(:disabled) {
+            box-shadow: none;
+            transform: translateY(4px);
+        }
+        
+        .roblox-btn:disabled {
+            background-color: #555555;
+            box-shadow: 0 4px 0 0 #333333;
+            cursor: not-allowed;
+        }
+
+        /* Spezielles Styling für den Header */
+        .mathblox-header {
+            color: var(--roblox-yellow); /* Hauptfarbe der App */
+            text-shadow: 2px 2px 0 var(--bg-color); /* Schatten kontrastiert zum dunklen Hintergrund */
+            font-size: 2.5rem;
+            line-height: 1;
+        }
+        
+        /* Message Box für Ergebnisse */
+        .message-box {
+            background-color: var(--roblox-yellow);
+            border: 3px solid var(--text-color);
+            box-shadow: 5px 5px 0 0 var(--text-color);
+            color: #1A1A2E; /* Dunkle Schrift auf gelbem Feld */
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            font-weight: 600;
+            z-index: 20;
+            position: sticky;
+            top: 20px;
+            transition: box-shadow 0.2s ease-in-out, transform 0.2s ease-in-out;
+        }
+        
+        /* Animation bei Erfolg */
+        @keyframes successGlow {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 var(--roblox-green), 5px 5px 0 0 #00AA00; }
+            50% { transform: scale(1.02); box-shadow: 0 0 20px 5px var(--roblox-green), 5px 5px 0 0 #00AA00; }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 var(--roblox-green), 5px 5px 0 0 #00AA00; }
+        }
+
+        .success-animated {
+            animation: successGlow 0.5s ease-out;
+        }
+        
+        /* Neue Klasse für das schmalere Bild */
+        .hero-image-sm {
+            height: 100px; /* Reduzierte Höhe */
+            object-fit: cover; /* Stellt sicher, dass das Bild den Bereich abdeckt */
+        }
+        
+        /* Styling für die Themen-Buttons (Sidebar) */
+        .theme-btn {
+            background-color: var(--level-bg-color);
+            color: var(--text-color);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            transition: background-color 0.2s, box-shadow 0.1s;
+            box-shadow: 4px 4px 0 0 #1A1A2E; /* Dunkler Schatten für Tiefe */
+        }
+        
+        .theme-btn:hover {
+            background-color: #4A5C8A; /* Leichter Hover-Effekt */
+        }
+        
+        .theme-btn.active {
+            border: 3px solid var(--roblox-blue);
+            background-color: var(--roblox-blue);
+            color: white;
+            box-shadow: 4px 4px 0 0 #0077CC;
+            transform: translateY(-2px);
+        }
+
+        /* Mobile Optimierung: Sidebar und Content übereinander */
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr; /* Eine Spalte auf Mobile */
+                gap: 20px;
+            }
+            .theme-sidebar {
+                order: 1; /* Sidebar kommt zuerst */
+            }
+            .main-content {
+                order: 2; /* Content kommt danach */
+            }
+            .theme-list {
+                display: flex; /* Themen horizontal auf Mobile */
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        
+        /* Desktop Optimierung */
+        @media (min-width: 1024px) {
+            .theme-list {
+                display: block; /* Themen vertikal auf Desktop */
+            }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+    
+    <!-- Gesamter Hauptcontainer -->
+    <div class="max-w-7xl w-full" 
+         style="background-color: var(--bg-color);">
+        
+        <h1 class="mathblox-header text-center mb-8">
+            ANTONIS MATHBLOX ACADEMY
+        </h1>
+
+        <!-- LAYOUT GRID: LINKS SIDEBAR (1/4) | RECHTS INHALT (3/4) -->
+        <div class="main-layout grid grid-cols-1 lg:grid-cols-4 gap-8">
+            
+            <!-- LINKER BEREICH: THEMEN-NAVIGATION (Sidebar) -->
+            <div id="theme-sidebar" class="theme-sidebar lg:col-span-1 p-5 rounded-lg border-4"
+                 style="background-color: var(--card-color); border-color: var(--border-color); box-shadow: 8px 8px 0 0 rgba(255, 255, 255, 0.2);">
+                <h2 class="text-xl font-bold mb-4" style="color: var(--roblox-yellow);">
+                    Lehrplan-Module (4. Klasse)
+                </h2>
+                <div id="theme-list" class="theme-list space-y-3 lg:space-y-4">
+                    <!-- Themen-Buttons werden durch JS eingefügt -->
+                </div>
+            </div>
+
+            <!-- RECHTER BEREICH: LEVEL-INHALT -->
+            <div id="main-content" class="main-content lg:col-span-3">
+                
+                <!-- Hauptkarte für Levels, Feedback und Navigation -->
+                <div class="p-6 sm:p-8 border-4 rounded-lg"
+                     style="background-color: var(--card-color); border-color: var(--border-color); box-shadow: 10px 10px 0 0 rgba(255, 255, 255, 0.4);">
+                    
+                    <!-- Aktuelles Thema und Level-Anzeige -->
+                    <p class="text-center mb-6 text-xl font-bold text-gray-700" style="color: var(--text-color);">
+                        Thema: <span id="current-theme-display" class="text-roblox-yellow font-extrabold">Bruchzahlen & Dezimalen</span>
+                        <br>
+                        Level <span id="current-level-display" class="text-roblox-blue font-extrabold">1</span> von 20
+                    </p>
+                    
+                    <!-- Message Box für Feedback -->
+                    <div id="message-box" class="message-box text-center">
+                        <!-- Hier erscheint das Feedback -->
+                    </div>
+
+                    <!-- CONTAINER FÜR DEN DYNAMISCHEN LEVEL-INHALT -->
+                    <div id="level-container" class="mt-6">
+                        <!-- Level-Inhalt wird durch JavaScript eingefügt -->
+                    </div>
+
+                    <!-- LEVEL-NAVIGATION -->
+                    <div class="flex justify-between items-center mt-10 p-4 border-t-4 mb-6" style="border-color: var(--border-color);">
+                        <button id="prev-btn" class="roblox-btn" onclick="navigateLevel(-1)" disabled>
+                            &larr; Zurück
+                        </button>
+                        <span class="text-lg font-bold">
+                            Level <span id="nav-level-display">1</span> / 20
+                        </span>
+                        <button id="next-btn" class="roblox-btn" onclick="navigateLevel(1)">
+                            Weiter &rarr;
+                        </button>
+                    </div>
+                    
+                    <!-- BILD: Nun mit neuem Source-Pfad -->
+                    <img src="RobloxBgrd.jpg" 
+                         alt="Mathblox Helden Team" 
+                         class="w-full h-auto rounded-lg border-4 shadow-[8px_8px_0_0_rgba(255,255,255,0.2)] hero-image-sm"
+                         onerror="this.onerror=null; this.src='https://placehold.co/1000x100/00A2FF/FFFFFF?text=ANTONIS+MATHBLOX+ACADEMY+HEROES'"
+                         style="border-color: var(--border-color);">
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // --- Globale Variablen und Konfiguration ---
+        let currentLevel = 1;
+        const maxLevels = 20;
+
+        // VOM LEHRPLAN ABGELEITETE THEMEN FÜR DIE 4. KLASSE BAYERN
+        const themes = {
+            'Bruchzahlen': { title: 'Bruchzahlen & Dezimalen', icon: '➗' },
+            'GrosseZahlen': { title: 'Rechnen mit großen Zahlen (bis 1 Mio.)', icon: '🔢' },
+            'SchriftlicheRechnung': { title: 'Schriftliche Rechenverfahren', icon: '✍️' },
+            'GroessenUndEinheiten': { title: 'Größen und Einheiten (Geld, Zeit, Länge)', icon: '📏' },
+            'Geometrie': { title: 'Geometrie und Muster', icon: '📐' }
+        };
+        let currentThemeKey = 'Bruchzahlen'; // Start-Thema
+
+        // --- Firebase/Firestore Konfiguration (Platzhalter für zukünftige Speicherung) ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        let db, auth, userId;
+
+        // Importe für Firebase/Firestore (müssen manuell im finalen Host-Environment geladen werden)
+        // Hier werden sie nicht explizit importiert, da die App ohne externes Firebase läuft.
+
+        // --- AUDIO FUNKTIONALITÄT (Verwendet Web Audio API) ---
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playFeedback(isCorrect) {
+            if (!audioContext) return;
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            if (isCorrect) {
+                // Erfolgs-Sound: Hoher, kurzer Ton (A5)
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(880, audioContext.currentTime); 
+                gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.3);
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } else {
+                // Fehler-Sound: Tiefer, dissonanter Ton (A2)
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(110, audioContext.currentTime); 
+                oscillator.frequency.exponentialRampToValueAtTime(105, audioContext.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.2);
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.2);
+            }
+        }
+        
+        // Allgemeine Utility-Funktion zur Anzeige von Nachrichten
+        function showMessage(text, isCorrect) {
+            const box = document.getElementById('message-box');
+            box.innerText = text;
+            box.style.display = 'block';
+            
+            // Anpassung der Farben basierend auf dem dunklen Theme
+            if (isCorrect) {
+                playFeedback(true); // Audio-Feedback
+                box.style.backgroundColor = 'var(--roblox-green)';
+                box.style.boxShadow = '5px 5px 0 0 #00AA00';
+                box.style.color = '#1A1A2E'; // Dunkle Schrift auf hellem Feld
+                
+                // Animation hinzufügen
+                box.classList.add('success-animated');
+                box.addEventListener('animationend', () => {
+                    box.classList.remove('success-animated');
+                }, { once: true });
+
+            } else {
+                playFeedback(false); // Audio-Feedback
+                box.style.backgroundColor = 'var(--roblox-red)';
+                box.style.boxShadow = '5px 5px 0 0 #AA0000';
+                box.style.color = 'white'; // Helle Schrift auf rotem Feld
+                box.classList.remove('success-animated'); // Falls noch da
+            }
+            
+            // Nachricht nach 3 Sekunden ausblenden
+            setTimeout(() => {
+                box.style.display = 'none';
+            }, 3000);
+        }
+        
+        /**
+         * Prüft eine numerische Antwort auf Korrektheit.
+         */
+        function checkNumericAnswer(inputId, expectedAnswer) {
+            const inputElement = document.getElementById(inputId);
+            if (!inputElement) return;
+
+            const userInput = inputElement.value.replace(',', '.'); 
+
+            if (isNaN(parseFloat(userInput))) {
+                 showMessage("Ungültige Eingabe, Antoni! Bitte gib eine Zahl ein.", false);
+                 return;
+            }
+
+            const parsedInput = parseFloat(userInput);
+            let isCorrect = false;
+
+            if (Math.abs(parsedInput - expectedAnswer) < 0.0001) { 
+                isCorrect = true;
+                showMessage("Absolut perfekt, Antoni! 💯", true);
+                
+                inputElement.disabled = true;
+                const checkButton = inputElement.closest('.flex').querySelector('.roblox-btn');
+                if (checkButton) checkButton.disabled = true;
+            } else {
+                showMessage("Nicht ganz, Antoni. 🤔 Versuche es erneut!", false);
+            }
+        }
+        
+        /**
+         * Prüft eine Antwort, die ein Bruch oder eine Zeichenkette ist.
+         */
+        function checkStringAnswer(eventOrInputId, expectedAnswers) {
+            let userInput;
+            let targetElement;
+            let isButton = false;
+            
+            if (typeof eventOrInputId === 'object' && eventOrInputId.target) {
+                isButton = true;
+                targetElement = eventOrInputId.target;
+                userInput = targetElement.dataset.answer.toLowerCase().trim();
+            } else {
+                targetElement = document.getElementById(eventOrInputId);
+                if (!targetElement) return;
+                userInput = targetElement.value.toLowerCase().trim().replace(/ /g, '').replace('-', ''); 
+            }
+            
+            const normalizedExpected = expectedAnswers.map(ans => ans.toLowerCase().trim().replace(/ /g, '').replace('-', ''));
+            
+            let isCorrect = normalizedExpected.includes(userInput);
+
+            if (isCorrect) {
+                showMessage("Super, Antoni! Richtig! 🏆", true);
+                if (isButton) {
+                    const buttons = targetElement.closest('.level-section').querySelectorAll('button');
+                    buttons.forEach(btn => btn.disabled = true);
+                } else {
+                    targetElement.disabled = true;
+                    const checkButton = targetElement.closest('.flex').querySelector('.roblox-btn');
+                    if (checkButton) checkButton.disabled = true;
+                }
+            } else {
+                showMessage("Falsch, Antoni! 💥 Denk nochmal nach.", false);
+                if (!isButton) {
+                    targetElement.value = '';
+                }
+            }
+        }
+
+
+        // --- LEVEL INHALT GENERIERUNG ---
+
+        function getLevelContent(level, themeKey) {
+            // Basisstruktur für alle Levels
+            const baseHtml = (title, content) => `
+                <section class="level-section mb-12 p-5 border-4 rounded-lg"
+                         style="background-color: var(--level-bg-color); border-color: var(--border-color); box-shadow: 8px 8px 0 0 rgba(255, 255, 255, 0.2);">
+                    <h2 class="text-2xl font-bold mb-4" style="color: var(--roblox-yellow);">
+                        ${title}
+                    </h2>
+                    ${content}
+                </section>
+            `;
+            
+            const inputStyle = `style="border-color: var(--border-color); background-color: var(--card-color); color: var(--text-color);"`;
+
+            // Platzhalter für zukünftige Themen
+            const placeholderContent = (themeTitle) => `
+                <p class="text-xl text-center text-gray-200 mt-4 mb-6">
+                    Dieses Modul ("${themeTitle}") befindet sich im Aufbau!
+                </p>
+                <div class="p-4 rounded bg-gray-600 text-center">
+                    <p class="font-bold">Platzhalter-Aufgabe (Immer Richtig):</p>
+                    <p>Gib 'Weiter' ein, um Level ${level} zu beenden.</p>
+                    <div class="flex justify-center items-center gap-4 mt-4">
+                        <input type="text" id="placeholder-input-${level}" placeholder="Weiter" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                        <button class="roblox-btn" onclick="checkStringAnswer('placeholder-input-${level}', ['weiter'])">Prüfen</button>
+                    </div>
+                </div>
+            `;
+
+            if (themeKey === 'Bruchzahlen') {
+                // LEVEL-LOGIK für BRUCHZAHLEN (wie zuvor)
+                switch(level) {
+                    case 1:
+                        return baseHtml(
+                            "⭐ Level 1: Die Bruch-Blöcke (4/16)",
+                            `
+                            <p class="mb-4">
+                                Welcher Bruch wird durch die gefüllten Blöcke dargestellt? (Ergebnis gekürzt oder ungekürzt)
+                            </p>
+                            <div id="fraction-visualizer" class="fraction-display grid grid-cols-4 grid-rows-4 w-40 h-40 m-auto border-4 border-white bg-white shadow-[4px_4px_0_0_#F0F0F0]">
+                                <!-- Die 16 Blockteile werden hier von JS gefüllt -->
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-3 mt-6">
+                                <button class="roblox-btn" data-answer="4/16" onclick="checkStringAnswer(event, ['1/4', '4/16'])">4/16</button>
+                                <button class="roblox-btn" data-answer="3/4" onclick="checkStringAnswer(event, ['1/4', '4/16'])">3/4</button>
+                                <button class="roblox-btn" data-answer="1/4" onclick="checkStringAnswer(event, ['1/4', '4/16'])">1/4</button>
+                                <button class="roblox-btn" data-answer="8/16" onclick="checkStringAnswer(event, ['1/4', '4/16'])">8/16</button>
+                            </div>
+                            `
+                        );
+                    case 2:
+                        return baseHtml(
+                            "💰 Level 2: Dezimal-Dropper (3/5 -> 0.6)",
+                            `
+                            <p class="mb-4">
+                                Was ist 3/5 als Dezimalbruch?
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <div class="text-4xl font-extrabold" style="color: var(--text-color);">
+                                    <span class="text-5xl">3</span>/<span class="text-5xl">5</span>
+                                </div>
+                                <span class="text-4xl font-extrabold" style="color: var(--text-color);">=</span>
+                                <input type="text" id="decimal-input-2" placeholder="0,xx" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkNumericAnswer('decimal-input-2', 0.6)">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 3: 
+                        return baseHtml(
+                            "💡 Level 3: Fünfziger-Fünftel (1/2 -> 0.5)",
+                            `
+                            <p class="mb-4">
+                                Die Hälfte der Zeit ist um! Welcher Dezimalbruch entspricht 1/2?
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="decimal-input-3" placeholder="0,xx" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkNumericAnswer('decimal-input-3', 0.5)">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 4: 
+                        return baseHtml(
+                            "🔍 Level 4: Einfache Dezimal-Jagd (17/100 -> 0.17)",
+                            `
+                            <p class="mb-4">
+                                Was ist 17/100 als Dezimalzahl?
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="decimal-input-4" placeholder="0,xx" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkNumericAnswer('decimal-input-4', 0.17)">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 5:
+                        return baseHtml(
+                            "🎯 Level 5: Tausender-Teiler (5/1000 -> 0.005)",
+                            `
+                            <p class="mb-4">
+                                Verwandle 5/1000 in einen Dezimalbruch.
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="decimal-input-5" placeholder="0,xxx" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkNumericAnswer('decimal-input-5', 0.005)">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 6:
+                        return baseHtml(
+                            "🔄 Level 6: Dezimal-Rückwärts I (0.4 -> 2/5)",
+                            `
+                            <p class="mb-4">
+                                Konvertiere 0,4 in einen gekürzten Bruch (z.B. 2/5).
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="fraction-input-6" placeholder="x/y" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkStringAnswer('fraction-input-6', ['2/5'])">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 7:
+                        return baseHtml(
+                            "🏹 Level 7: Hunderter-Jäger (0.85 -> 17/20)",
+                            `
+                            <p class="mb-4">
+                                Konvertiere 0,85 in einen gekürzten Bruch.
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="fraction-input-7" placeholder="x/y" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkStringAnswer('fraction-input-7', ['17/20'])">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 8:
+                        return baseHtml(
+                            "✂️ Level 8: Kürzen ist König (12/18 -> 2/3)",
+                            `
+                            <p class="mb-4">
+                                Kürze den Bruch 12/18 vollständig.
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="fraction-input-8" placeholder="x/y" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkStringAnswer('fraction-input-8', ['2/3'])">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 9:
+                        return baseHtml(
+                            "💥 Level 9: Äquivalenz-Explosion (2/5 = 8/20)",
+                            `
+                            <p class="mb-4">
+                                Finde den fehlenden Zähler, sodass die Brüche äquivalent sind: 2/5 = ?/20.
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="integer-input-9" placeholder="Zähler" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkNumericAnswer('integer-input-9', 8)">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 10:
+                        return baseHtml(
+                            "🔀 Level 10: Die falsche Form (3 1/4 -> 13/4)",
+                            `
+                            <p class="mb-4">
+                                Konvertiere den gemischten Bruch 3 1/4 in einen unechten Bruch (z.B. 13/4).
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="fraction-input-10" placeholder="x/y" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkStringAnswer('fraction-input-10', ['13/4'])">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 11:
+                        return baseHtml(
+                            "🧱 Level 11: Der Einer-Block (9/4 -> 2 1/4)",
+                            `
+                            <p class="mb-4">
+                                Konvertiere den unechten Bruch 9/4 in einen gemischten Bruch (z.B. 2 1/4). Dezimalzahlen (2.25) sind auch erlaubt.
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="mixed-input-11" placeholder="Ganze Bruch" class="p-3 border-4 rounded-md w-40 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkStringAnswer('mixed-input-11', ['21/4', '2.25'])">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 12:
+                        return baseHtml(
+                            "⚖️ Level 12: Größer oder Kleiner I (5/8 > 3/8)",
+                            `
+                            <p class="mb-4">
+                                Setze das richtige Zeichen (<, > oder =): 5/8 [ ? ] 3/8
+                            </p>
+                            <div class="flex flex-wrap justify-center gap-3 mt-6">
+                                <button class="roblox-btn" data-answer="<" onclick="checkStringAnswer(event, ['>'])">&lt;</button>
+                                <button class="roblox-btn" data-answer=">" onclick="checkStringAnswer(event, ['>'])">&gt;</button>
+                                <button class="roblox-btn" data-answer="=" onclick="checkStringAnswer(event, ['>'])">=</button>
+                            </div>
+                            `
+                        );
+                    case 13:
+                        return baseHtml(
+                            "📈 Level 13: Dezimal-Vergleich (0.72 > 0.702)",
+                            `
+                            <p class="mb-4">
+                                Setze das richtige Zeichen (<, > oder =): 0,72 [ ? ] 0,702
+                            </p>
+                            <div class="flex flex-wrap justify-center gap-3 mt-6">
+                                <button class="roblox-btn" data-answer="<" onclick="checkStringAnswer(event, ['>'])">&lt;</button>
+                                <button class="roblox-btn" data-answer=">" onclick="checkStringAnswer(event, ['>'])">&gt;</button>
+                                <button class="roblox-btn" data-answer="=" onclick="checkStringAnswer(event, ['>'])">=</button>
+                            </div>
+                            `
+                        );
+                    case 14:
+                        return baseHtml(
+                            "🔗 Level 14: Cross-Check (1/4 vs 0.3)",
+                            `
+                            <p class="mb-4">
+                                Setze das richtige Zeichen (<, > oder =): 1/4 [ ? ] 0,3
+                            </p>
+                            <div class="flex flex-wrap justify-center gap-3 mt-6">
+                                <button class="roblox-btn" data-answer="<" onclick="checkStringAnswer(event, ['<'])">&lt;</button>
+                                <button class="roblox-btn" data-answer=">" onclick="checkStringAnswer(event, ['<'])">&gt;</button>
+                                <button class="roblox-btn" data-answer="=" onclick="checkStringAnswer(event, ['<'])">=</button>
+                            </div>
+                            `
+                        );
+                    case 15:
+                        return baseHtml(
+                            "📐 Level 15: Zahlen-Vergleich II (2/5 < 3/7)",
+                            `
+                            <p class="mb-4">
+                                Setze das richtige Zeichen (<, > oder =): 2/5 [ ? ] 3/7
+                            </p>
+                            <div class="flex flex-wrap justify-center gap-3 mt-6">
+                                <button class="roblox-btn" data-answer="<" onclick="checkStringAnswer(event, ['<'])">&lt;</button>
+                                <button class="roblox-btn" data-answer=">" onclick="checkStringAnswer(event, ['<'])">&gt;</button>
+                                <button class="roblox-btn" data-answer="=" onclick="checkStringAnswer(event, ['<'])">=</button>
+                            </div>
+                            `
+                        );
+                    case 16:
+                        return baseHtml(
+                            "➕ Level 16: Bruch-Addition I (1/9 + 5/9 = 2/3)",
+                            `
+                            <p class="mb-4">
+                                Was ist 1/9 + 5/9? Gib das Ergebnis gekürzt ein (z.B. 2/3).
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="fraction-input-16" placeholder="x/y" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkStringAnswer('fraction-input-16', ['2/3'])">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 17:
+                        return baseHtml(
+                            "➖ Level 17: Bruch-Subtraktion (7/10 - 3/10 = 2/5)",
+                            `
+                            <p class="mb-4">
+                                Was ist 7/10 - 3/10? Gib das Ergebnis gekürzt ein (z.B. 2/5).
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="fraction-input-17" placeholder="x/y" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkStringAnswer('fraction-input-17', ['2/5'])">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 18:
+                        return baseHtml(
+                            "➕ Level 18: Dezimal-Addition (2.35 + 1.15 = 3.5)",
+                            `
+                            <p class="mb-4">
+                                Berechne die Summe: 2,35 + 1,15.
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="decimal-input-18" placeholder="x,xx" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkNumericAnswer('decimal-input-18', 3.5)">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 19:
+                        return baseHtml(
+                            "➖ Level 19: Dezimal-Subtraktion (5.8 - 1.9 = 3.9)",
+                            `
+                            <p class="mb-4">
+                                Berechne die Differenz: 5,8 - 1,9.
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="decimal-input-19" placeholder="x,x" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkNumericAnswer('decimal-input-19', 3.9)">Prüfen</button>
+                            </div>
+                            `
+                        );
+                    case 20:
+                        return baseHtml(
+                            "👑 Level 20: Der Math-Meister (1/3 + 1/6 = 1/2)",
+                            `
+                            <p class="mb-4 font-bold text-xl text-center">
+                                Das Finale! Was ist 1/3 + 1/6? Gib das Ergebnis gekürzt ein (z.B. 1/2).
+                            </p>
+                            <div class="flex justify-center items-center gap-4 mt-6 mb-6">
+                                <input type="text" id="fraction-input-20" placeholder="x/y" class="p-3 border-4 rounded-md w-32 text-center text-xl font-mono" ${inputStyle}>
+                                <button class="roblox-btn" onclick="checkStringAnswer('fraction-input-20', ['1/2'])">Prüfen</button>
+                            </div>
+                            
+                            <p class="text-center mt-6 text-2xl font-extrabold text-roblox-green">
+                               Wenn du Level 20 schaffst, hast du die Akademie gemeistert! Viel Glück, Antoni!
+                            </p>
+                            `
+                        );
+                    default:
+                        return baseHtml(`Level ${level}: Block-Rätsel`, `<p class="mb-4">Fehler: Dieses Level ist nicht definiert.</p>`);
+                }
+            } else {
+                // Platzhalter-Levels für alle anderen Themen
+                return baseHtml(`Level ${level}: ${themes[themeKey].title} (Wird gebaut)`, placeholderContent(themes[themeKey].title));
+            }
+        }
+        
+        // --- THEMEN & LEVEL RENDERUNG ---
+        
+        function renderFractionVisualizer() {
+            const visualizer = document.getElementById('fraction-visualizer');
+            if (!visualizer) return; 
+            
+            visualizer.innerHTML = '';
+            
+            // Level 1 Visualisierung: 4 von 16 Teilen gefüllt
+            const totalParts = 16;
+            const targetFilledParts = 4;
+            
+            for (let i = 0; i < totalParts; i++) {
+                const part = document.createElement('div');
+                part.classList.add('fraction-part', 'border', 'border-gray-300'); // Fügen Sie hier Klassen für das Gitter hinzu
+                
+                if (i < targetFilledParts) {
+                    part.classList.add('filled-part', 'bg-roblox-green');
+                    part.style.backgroundColor = 'var(--roblox-green)';
+                }
+                visualizer.appendChild(part);
+            }
+        }
+        
+        function renderThemeSidebar() {
+            const list = document.getElementById('theme-list');
+            list.innerHTML = '';
+            
+            Object.keys(themes).forEach(key => {
+                const theme = themes[key];
+                const isActive = key === currentThemeKey;
+                
+                const button = document.createElement('button');
+                button.className = `theme-btn w-full flex items-center gap-3 text-lg ${isActive ? 'active' : ''}`;
+                button.innerHTML = `<span class="text-3xl">${theme.icon}</span> ${theme.title}`;
+                button.onclick = () => selectTheme(key);
+                
+                list.appendChild(button);
+            });
+        }
+        
+        function selectTheme(themeKey) {
+            currentThemeKey = themeKey;
+            currentLevel = 1; // Reset Level bei Themenwechsel
+            renderThemeSidebar();
+            renderLevelContent(currentLevel);
+        }
+
+        function renderLevelContent(level) {
+            const container = document.getElementById('level-container');
+            const themeData = themes[currentThemeKey];
+
+            container.innerHTML = getLevelContent(level, currentThemeKey);
+            
+            // UI-Aktualisierungen
+            document.getElementById('current-level-display').textContent = level;
+            document.getElementById('nav-level-display').textContent = level;
+            document.getElementById('current-theme-display').textContent = themeData.title;
+
+            // Spezielle Initialisierung für Level 1 (Bruchzahlen)
+            if (currentThemeKey === 'Bruchzahlen' && level === 1) {
+                renderFractionVisualizer();
+            }
+            
+            // Button-Status aktualisieren
+            document.getElementById('prev-btn').disabled = (level <= 1);
+            document.getElementById('next-btn').disabled = (level >= maxLevels);
+        }
+        
+        // --- NAVIGATION LOGIK ---
+        
+        function navigateLevel(direction) {
+            const newLevel = currentLevel + direction;
+
+            if (newLevel >= 1 && newLevel <= maxLevels) {
+                currentLevel = newLevel;
+                renderLevelContent(currentLevel);
+                window.scrollTo({ top: 0, behavior: 'smooth' }); // Nach oben scrollen
+            }
+        }
+        
+        // Start der Anwendung
+        window.onload = function() {
+            renderThemeSidebar();
+            renderLevelContent(currentLevel);
+        };
+        
+    </script>
+</body>
+</html>
